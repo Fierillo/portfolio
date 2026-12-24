@@ -17,7 +17,7 @@
 
 Fierillolandia is my personal portfolio and the meeting point for the projects I build as a self-taught developer and Bitcoiner. It reflects the principles behind my work: curiosity, open source, individual sovereignty, and learning by building.
 
-The site is designed as a small pixel-art world rather than a conventional portfolio. It includes optional synthesized sound effects, animated scenes, responsive layouts, and a live explorer that retrieves my public repositories from GitHub.
+The site is designed as a small pixel-art world rather than a conventional portfolio. It includes animated scenes, responsive layouts, and a live explorer that retrieves my public repositories from GitHub.
 
 ## Featured Projects
 
@@ -27,16 +27,13 @@ The site is designed as a small pixel-art world rather than a conventional portf
 - [Clipcillo](https://github.com/Fierillo/clipcillo): a clip editor with automatic subtitle transcription, silence detection, and AI-assisted editing tools.
 - [Workshopillo Wallets](https://github.com/Fierillo/workshopillo-wallets): an interactive workshop to understand Bitcoin Lightning and use your first wallet.
 
-Every featured project's demo link reads its repository's Website from the public
-GitHub API on page load. Changing Website updates the destination without editing
-or redeploying the portfolio. If GitHub is unavailable or Website is missing, the
-link opens the repository instead. Source and release-download links stay separate.
+Featured cards are built from a snapshot generated at build time and refreshed
+from the public GitHub API on page load. Each card links to its repository, and
+shows a project link only when the repository's Website points to a different URL.
 
 ## Features
 
 - Responsive pixel-art interface.
-- Optional Web Audio API sound effects.
-- Unique hover sounds for featured projects.
 - Live public repository list powered by the GitHub API.
 - Reduced-motion support and keyboard-accessible controls.
 - Static production build optimized for Vercel.
@@ -46,7 +43,6 @@ link opens the repository instead. Source and release-download links stay separa
 - HTML5
 - CSS3
 - JavaScript
-- Web Audio API
 - GitHub REST API
 - Vite
 - Vercel

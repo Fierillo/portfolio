@@ -281,10 +281,40 @@ export async function buildFeaturedSnapshot(repos, request = fetch, savedAt = Da
 
 const EMPTY_CACHE = Object.freeze({ savedAt: 0, repos: [] });
 
+const isNullableString = (value) => value === null || typeof value === 'string';
+
+function validCachedRepo(repo) {
+  return (
+    repo !== null &&
+    typeof repo === 'object' &&
+    typeof repo.name === 'string' &&
+    isNullableString(repo.html_url) &&
+    Array.isArray(repo.topics) &&
+    repo.topics.every((topic) => typeof topic === 'string') &&
+    ['homepage', 'description', 'language', 'created_at'].every(
+      (field) => repo[field] === undefined || isNullableString(repo[field]),
+    ) &&
+    (repo.block === undefined || repo.block === null || Number.isInteger(repo.block))
+  );
+}
+
 function validCache(cache) {
-  return Boolean(cache) && Number.isFinite(cache.savedAt) && Array.isArray(cache.repos);
+  return (
+    Boolean(cache) &&
+    Number.isFinite(cache.savedAt) &&
+    Array.isArray(cache.repos) &&
+    cache.repos.every(validCachedRepo)
+  );
 }
 
 export function pickFeaturedCache(...caches) {
   return caches.filter(validCache).reduce((best, cache) => (cache.savedAt > best.savedAt ? cache : best), EMPTY_CACHE);
+}
+
+export function renderCachedFeatured(cache, render) {
+  try {
+    render(cache);
+  } catch {
+    // Ignore an unrenderable cached list so the live GitHub refresh still runs.
+  }
 }

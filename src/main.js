@@ -6,6 +6,7 @@ import {
   featuredCardModel,
   localizeDescriptions,
   pickFeaturedCache,
+  renderCachedFeatured,
   filterExplorerRepos,
   moreProjectsCopy,
   resolveLanguage,
@@ -203,7 +204,7 @@ async function readSnapshot() {
 
 async function loadFeaturedProjects() {
   const cache = pickFeaturedCache(await readSnapshot(), readStoredFeatured());
-  renderFeatured(cache);
+  renderCachedFeatured(cache, renderFeatured);
 
   try {
     const repos = await reposRequest;

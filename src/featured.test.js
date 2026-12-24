@@ -8,6 +8,7 @@ import {
   localizeDescriptions,
   buildFeaturedSnapshot,
   pickFeaturedCache,
+  renderCachedFeatured,
   safeHttpUrl,
   translations,
 } from './catalog.js';
@@ -169,6 +170,66 @@ describe('pickFeaturedCache', () => {
   it('ignores missing or malformed caches', () => {
     expect(pickFeaturedCache(snap(1), 'garbage').savedAt).toBe(1);
     expect(pickFeaturedCache(null, { savedAt: 5, repos: 'x' })).toEqual({ savedAt: 0, repos: [] });
+  });
+});
+
+describe('pickFeaturedCache with malformed repo items', () => {
+  const good = { savedAt: 1, repos: [repo({ block: null })] };
+  const without = (field) => {
+    const copy = repo();
+    delete copy[field];
+    return copy;
+  };
+  const cached = (item) => ({ savedAt: 5, repos: [repo({ block: null }), item] });
+  const malformed = {
+    'a null item': null,
+    'a non-object item': 'demo',
+    'a missing html_url': without('html_url'),
+    'a non-string html_url': repo({ html_url: 42 }),
+    'a non-string name': repo({ name: { toString: null } }),
+    'a missing name': without('name'),
+    'non-array topics': repo({ topics: 'featured' }),
+    'null topics': repo({ topics: null }),
+    'non-string topics': repo({ topics: ['featured', 1] }),
+    'a non-string language': repo({ language: ['x'] }),
+    'a non-string description': repo({ description: {} }),
+    'a non-string homepage': repo({ homepage: 7 }),
+    'a non-string created_at': repo({ created_at: 0 }),
+    'a non-integer block': repo({ block: '961365' }),
+  };
+
+  for (const [label, item] of Object.entries(malformed)) {
+    it(`ignores a newer cache containing ${label}`, () => {
+      expect(pickFeaturedCache(good, cached(item))).toBe(good);
+    });
+  }
+
+  it('keeps caches whose optional fields are null or missing', () => {
+    const sparse = { savedAt: 5, repos: [{ name: 'demo', html_url: null, topics: [], block: null }] };
+    expect(pickFeaturedCache(good, sparse)).toBe(sparse);
+    expect(pickFeaturedCache(good, { savedAt: 6, repos: [] }).savedAt).toBe(6);
+  });
+
+  it('accepts the build snapshot written to public/featured.json', async () => {
+    const request = async () => ({ ok: true, json: async () => ({ height: 42 }) });
+    const snapshot = await buildFeaturedSnapshot([repo(), repo({ name: 'plain', language: null, description: null })], request, 9);
+    expect(pickFeaturedCache(snapshot)).toBe(snapshot);
+  });
+});
+
+describe('renderCachedFeatured', () => {
+  it('renders the cached cards', () => {
+    const rendered = [];
+    renderCachedFeatured({ repos: [] }, (cache) => rendered.push(cache));
+    expect(rendered).toEqual([{ repos: [] }]);
+  });
+
+  it('swallows a render failure so the live refresh can still run', () => {
+    expect(() =>
+      renderCachedFeatured({ repos: [null] }, () => {
+        throw new TypeError('corrupt cache');
+      }),
+    ).not.toThrow();
   });
 });
 

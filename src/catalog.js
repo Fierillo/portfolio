@@ -10,6 +10,7 @@ export function safeHttpUrl(value) {
 export const translations = {
   es: {
     metaTitle: 'Fierillolandia | Código, Bitcoin y libertad',
+    metaDescription: 'Fierillolandia: proyectos, código y Bitcoin desde el rincón digital de un desarrollador autodidacta.',
     skipLink: 'Saltar al contenido',
     brandHome: 'Fierillolandia, inicio',
     mainNavigation: 'Navegación principal',
@@ -53,6 +54,7 @@ export const translations = {
   },
   en: {
     metaTitle: 'Fierillolandia | Code, Bitcoin, and freedom',
+    metaDescription: 'Fierillolandia: projects, code, and Bitcoin from a self-taught developer.',
     skipLink: 'Skip to content',
     brandHome: 'Fierillolandia, home',
     mainNavigation: 'Main navigation',
